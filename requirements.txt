@@ -1,0 +1,8 @@
+fastapi
+httpx
+beautifulsoup4
+uvicorn
+playwright
+lxml
+jinja2
+python-multipart

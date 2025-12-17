@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lyftr AI Scraper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content { display: none; }
+        .accordion-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-50 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">Universal Website Scraper</h1>
+        
+        <div class="flex gap-2 mb-8">
+            <input type="text" id="urlInput" placeholder="https://example.com" class="flex-1 p-2 border rounded">
+            <button onclick="startScrape()" id="scrapeBtn" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Scrape</button>
+        </div>
+
+        <div id="loading" class="hidden text-center py-4">
+            <div class="animate-spin inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+            <p class="mt-2 text-gray-600">Scraping content, scrolling, and rendering JS...</p>
+        </div>
+
+        <div id="errorMessage" class="hidden p-4 mb-4 bg-red-100 text-red-700 rounded"></div>
+
+        <div id="resultContainer" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold">Parsed Sections</h2>
+                <button onclick="downloadJSON()" class="text-blue-600 border border-blue-600 px-4 py-1 rounded hover:bg-blue-50">Download JSON</button>
+            </div>
+            <div id="accordion" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <script>
+        let lastResult = null;
+
+        async function startScrape() {
+            const url = document.getElementById('urlInput').value;
+            const btn = document.getElementById('scrapeBtn');
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('errorMessage');
+            const results = document.getElementById('resultContainer');
+
+            // Reset UI 
+            errorDiv.classList.add('hidden');
+            results.classList.add('hidden');
+            loading.classList.remove('hidden');
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/scrape', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+                
+                lastResult = data.result;
+                renderSections(data.result.sections);
+                results.classList.remove('hidden');
+            } catch (err) {
+                errorDiv.textContent = err.message;
+                errorDiv.classList.remove('hidden');
+            } finally {
+                loading.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        function renderSections(sections) {
+            const container = document.getElementById('accordion');
+            container.innerHTML = '';
+            
+            sections.forEach((s, i) => {
+                const item = document.createElement('div');
+                item.className = "border rounded bg-white shadow-sm";
+                item.innerHTML = `
+                    <button class="w-full text-left p-4 font-medium flex justify-between hover:bg-gray-50" onclick="toggleAccordion(${i})">
+                        <span>${s.label} <span class="text-xs text-gray-400 ml-2">[${s.type}]</span></span>
+                        <span>▼</span>
+                    </button>
+                    <div id="content-${i}" class="accordion-content p-4 border-t bg-gray-50 text-sm overflow-auto">
+                        <pre class="whitespace-pre-wrap">${JSON.stringify(s, null, 2)}</pre>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleAccordion(idx) {
+            document.getElementById(`content-${idx}`).classList.toggle('active');
+        }
+
+        function downloadJSON() {
+            if (!lastResult) return;
+            const blob = new Blob([JSON.stringify(lastResult, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `scrape_result_${Date.now()}.json`;
+            a.click();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "service": "Universal Website Scraper",
+  "stage": "Stage A",
+  "description": "A FastAPI-based service that scrapes website content using static and JavaScript-based strategies and returns structured JSON output.",
+  "supported_features": {
+    "static_scraping": true,
+    "javascript_rendering": true,
+    "automatic_fallback": true,
+    "content_sectioning": true,
+    "metadata_extraction": true,
+    "interaction_tracking": {
+      "scrolls": true,
+      "clicks": true,
+      "pages": true
+    },
+    "graceful_error_handling": true,
+    "partial_results": true,
+    "health_check": true
+  },
+  "scraping_strategies": {
+    "static": "httpx + BeautifulSoup",
+    "javascript": "Playwright (Chromium)"
+  },
+  "limitations": [
+    "Authentication-protected websites are not supported",
+    "CAPTCHA-heavy websites may block scraping",
+    "Semantic classification of content sections is basic"
+  ]
+}
